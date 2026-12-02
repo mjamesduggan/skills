@@ -3,7 +3,10 @@
 Post all findings as a single review with inline comments, so the author gets one
 notification, not one per finding.
 
-1. Build the review JSON in a temp file (scratchpad if available):
+1. Build the review payload with a JSON library (e.g. Python's `json.dump`) and
+   write it to a temp file (scratchpad if available). Don't write the JSON by
+   hand: comment text often contains quotes, backslashes and backticks, and one
+   bad escape makes GitHub reject the whole review. The payload looks like this:
 
 ```json
 {
@@ -36,14 +39,20 @@ notification, not one per finding.
 3. Send it:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>
+gh api repos/<owner>/<repo>/pulls/<n>/reviews --method POST --input <file>
 ```
 
-   (`gh api` fills `{owner}` and `{repo}` from the current repo.)
+   Use the PR's own `owner/repo`: from the PR URL if the user gave one, otherwise
+   the current repo (`gh repo view --json nameWithOwner`). Don't rely on gh's
+   `{owner}/{repo}` placeholders, which always mean the current directory's repo
+   and would post a PR URL's findings to the wrong repo.
 
 4. If GitHub rejects it with a 422 about a line, move that comment into the body
    and retry once. Report the review URL from the response (`html_url`).
 
-5. Any other failure (401/403 for missing access, 404, a locked PR, gh missing or
+5. If GitHub rejects it with a 400 about parsing the JSON, the payload is at
+   fault, not access: rebuild it with a JSON library and retry once.
+
+6. Any other failure (401/403 for missing access, 404, a locked PR, gh missing or
    not signed in) is final: report that the comments could not be posted and why,
    as described in SKILL.md section 6.

@@ -13,12 +13,14 @@ From the repo root, link each skill folder into `~/.claude/skills/`.
 macOS / Linux:
 
 ```bash
+mkdir -p ~/.claude/skills
 for s in pr-review; do ln -s "$PWD/$s" ~/.claude/skills/$s; done
 ```
 
 Windows (Command Prompt; a directory junction needs no admin rights):
 
 ```bat
+if not exist "%USERPROFILE%\.claude\skills" mkdir "%USERPROFILE%\.claude\skills"
 for %s in (pr-review) do mklink /J "%USERPROFILE%\.claude\skills\%s" "%CD%\%s"
 ```
 

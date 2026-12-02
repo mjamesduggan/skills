@@ -46,7 +46,10 @@ PR and comment workflows need the GitHub CLI. If `gh` isn't on PATH, say so and
 point to https://cli.github.com/ for installing it, then `gh auth login`; for a branch or local target, carry on with plain git.
 
 - **PR:** `gh pr view <n> --json number,title,body,baseRefName,headRefName,headRefOid,url,files`
-  and `gh pr diff <n>`. The PR body tells you intent — a bug relative to what the
+  and `gh pr diff <n>`. If the user gave a PR URL, take `owner/repo` from it and
+  add `-R owner/repo` to every `gh` command for this PR, including posting;
+  otherwise gh uses the current directory's repo and fetches or posts to the
+  wrong PR. The PR body tells you intent — a bug relative to what the
   author *meant* to do is the most valuable kind of finding.
 - **Branch:** find the default branch (`git symbolic-ref refs/remotes/origin/HEAD`,
   falling back to `main`), then `git diff <default>...<branch>` and
@@ -197,7 +200,9 @@ report, without asking first. Follow `references/github.md`.
 
 If posting fails for any reason (gh not installed or not signed in, no write
 access to the repo, the PR is closed or locked, an API error), don't retry in
-other ways or ask the user what to do. Say plainly that the findings could not be
+other ways or ask the user what to do. The only retries are the two in
+`references/github.md`: a comment on a line outside the diff, and a malformed
+payload. Say plainly that the findings could not be
 posted and why, quoting the key part of the error, and note that the printed
 report above has everything. On success, give the review's URL.
 
