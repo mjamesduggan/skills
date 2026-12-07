@@ -48,12 +48,13 @@ to. From them, note:
 
 ## 3. Work out what the branch changed
 
-Gather the full change: `git diff <base>...HEAD`, uncommitted changes
-(`git diff HEAD`), and untracked files (`git ls-files --others --exclude-standard`).
+Gather the full change: `git diff <base>...HEAD` plus uncommitted changes to
+tracked files (`git diff HEAD`). Untracked files aren't part of the branch, so
+leave them out, even if they look related.
 Use `git diff --name-status -M <base>...HEAD` to see renames and deletions.
 
 The **branch's additions** are the added lines in that diff plus the whole of each
-new file. The leaks and wording passes work only on the docs and comments among
+file the branch adds. The leaks and wording passes work only on the docs and comments among
 them.
 
 From the diff, list the **facts that changed**, since these are what docs go stale
