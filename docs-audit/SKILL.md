@@ -1,6 +1,6 @@
 ---
 name: docs-audit
-description: Audit a repo's documentation and code comments before a pull request, in three passes - fix anything the branch's changes made stale anywhere in the repo (README, docs, plans, CLAUDE.md, code comments), cut details from the work session that leaked into the branch's added docs and comments, then tighten wordy or dense text in those additions, following the repo's own writing style. Use this before opening or updating a PR, when the user asks to check, audit, tidy or update the docs, asks "are the docs still right?", or types /docs-audit.
+description: Audit a repo's documentation and code comments before a pull request, in three passes - fix anything the branch's changes made stale anywhere in the repo (README, docs, plans, CLAUDE.md, code comments), cut details from the work session that leaked into the branch's added docs and comments and comments that only restate the code, then tighten wordy or dense text in those additions, following the repo's own writing style. Use this before opening or updating a PR, when the user asks to check, audit, tidy or update the docs, asks "are the docs still right?", or types /docs-audit.
 argument-hint: "[base-branch] [--only stale,leaks,wording] [--check]"
 ---
 
@@ -15,7 +15,7 @@ both before the PR goes up, in three passes:
    fixed, wherever it lives, not just in files the branch touched.
 2. **Leaks pass, on the branch's own additions.** Docs and comments describe the
    code, not how it got written; anything that leaked in from the work session is
-   cut.
+   cut, and so is any comment that only restates what the code already shows.
 3. **Wording pass, on the branch's own additions.** What's left is simplified to
    match the repo's writing style.
 
@@ -104,7 +104,28 @@ Cut anything that leaked in from the work session:
   while", "turns out")
 - dates, run IDs, ticket numbers or values that only mattered in one session
 - people's names
-- explanations of plain code that already reads clearly
+
+Then check every added comment for restating the code. Cover the comment and
+read what's around it: the file's name and location, the names of the
+resources, tasks or variables nearby, and the code itself. If the reader would
+learn the same thing without the comment, cut it. Common cases:
+
+- header comments that summarise the file: "checks the kind cluster's
+  settings" at the top of `kind.tftest.hcl`, or "a kind cluster for the checks
+  that need one" at the top of a scenario's `create.yml`
+- restating what's visible: "the provider is mocked" above a `mock_provider`
+  block, "stand-ins, never a real token" beside obviously fake values, "how the
+  provider finds the API" above a variable whose keys are the endpoint and
+  token
+- repeating the task name, the variable name or the next line in prose
+- repeating what the repo's docs already say, such as a summary of a test
+  scenario that `docs/` describes
+
+Header comments are the most common miss, because a one-line summary feels
+like helpful orientation. A file's name, location and first lines usually
+already say what it is. Keep a header only when it states something the code
+can't show: the inputs a shared file expects or the facts it sets, a safety
+constraint, or a non-obvious why.
 
 Keep:
 
